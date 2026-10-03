@@ -114,66 +114,84 @@
                 name: "Elm St (W. Merrimack St to Granite St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.989367, -71.463071],
-                    [42.986700, -71.463320]
+                    [42.989370, -71.463070],
+                    [42.988010, -71.463080],
+                    [42.986850, -71.463100]
                 ]
             },
             {
                 name: "W. Merrimack St (Elm St to Canal St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.989367, -71.463071],
-                    [42.989430, -71.466540]
+                    [42.989370, -71.463070],
+                    [42.989380, -71.464160],
+                    [42.989400, -71.465360]
                 ]
             },
             {
                 name: "Canal St (Granite St to W. Brook St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.986680, -71.466330],
-                    [42.989430, -71.466540],
-                    [42.994200, -71.467470],
-                    [42.998470, -71.468200],
-                    [42.999650, -71.468300]
+                    [42.986870, -71.465520],
+                    [42.988100, -71.465480],
+                    [42.989400, -71.465360],
+                    [42.991500, -71.465300],
+                    [42.992600, -71.465280],
+                    [42.994350, -71.465220],
+                    [42.996150, -71.465130],
+                    [42.997220, -71.465050],
+                    [42.998460, -71.464970],
+                    [42.999740, -71.464870]
                 ]
             },
             {
                 name: "Langdon St (Canal St to Elm St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.998470, -71.468200],
-                    [42.998500, -71.464600]
+                    [42.998460, -71.464970],
+                    [42.998490, -71.463040]
                 ]
             },
             {
                 name: "W. Brook St (Canal St to Elm St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.999650, -71.468300],
-                    [42.999700, -71.464800]
+                    [42.999740, -71.464870],
+                    [42.999770, -71.462940]
                 ]
             },
             {
                 name: "Bridge St Bridge [Both Directions] (McGregor Sq to Elm St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.994250, -71.474600],
-                    [42.994200, -71.467470],
-                    [42.994180, -71.463900]
+                    [42.994360, -71.474620],
+                    [42.994350, -71.471600],
+                    [42.994320, -71.468800],
+                    [42.994330, -71.466500],
+                    [42.994350, -71.465220],
+                    [42.994360, -71.463000]
                 ]
             },
             {
                 name: "Granite St [Westbound] (Elm St to Canal St)",
                 hours: "8:30 AM – Noon",
                 path: [
-                    [42.986700, -71.463320],
-                    [42.986680, -71.466330]
+                    [42.986850, -71.463100],
+                    [42.986860, -71.464200],
+                    [42.986870, -71.465520]
                 ]
             }
         ];
 
+        // Track all points to dynamically frame viewport
+        var allClosureCoords = [];
+
         // Render road closure segments and endpoints
         roadClosures.forEach(function(closure) {
+            closure.path.forEach(function(coord) {
+                allClosureCoords.push(coord);
+            });
+
             var polyline = L.polyline(closure.path, {
                 color: '#ff0000',
                 weight: 6,
@@ -195,6 +213,13 @@
                 }).addTo(map);
             });
         });
+
+        // Fit map boundaries to all active closures
+        if (allClosureCoords.length > 0) {
+            map.fitBounds(allClosureCoords, {
+                padding: [40, 40]
+            });
+        }
 
         // ----------------------------------------------------
         // Geolocation / "Blue Dot" Tracking Logic
