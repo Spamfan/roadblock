@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manchester NH Road Closures (6:00 AM - 5:00 PM)</title>
+    <title>Manchester NH Road Closures (8:30 AM – Noon)</title>
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -99,8 +99,8 @@
      crossorigin=""></script>
 
     <script>
-        // Initialize the map (Centered to fit the specific 4-block radius)
-        var map = L.map('map').setView([42.9887, -71.4618], 17);
+        // Initialize the map centered to frame the full closure corridor
+        var map = L.map('map').setView([42.9935, -71.4665], 15);
 
         // Load standard OpenStreetMap tiles
         L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -108,25 +108,92 @@
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
-        // Precise intersection coordinates for closures
-        var intersections = [
-            { name: "Central St @ Elm St", latlng: [42.988001, -71.463081] },
-            { name: "Merrimack St @ Elm St", latlng: [42.989367, -71.463071] },
-            { name: "Chestnut St @ Merrimack St", latlng: [42.989369, -71.460666] },
-            { name: "Chestnut St @ Central St", latlng: [42.988020, -71.460684] }
+        // Road closure segments (8:30 AM – Noon)
+        var roadClosures = [
+            {
+                name: "Elm St (W. Merrimack St to Granite St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.989367, -71.463071],
+                    [42.986700, -71.463320]
+                ]
+            },
+            {
+                name: "W. Merrimack St (Elm St to Canal St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.989367, -71.463071],
+                    [42.989430, -71.466540]
+                ]
+            },
+            {
+                name: "Canal St (Granite St to W. Brook St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.986680, -71.466330],
+                    [42.989430, -71.466540],
+                    [42.994200, -71.467470],
+                    [42.998470, -71.468200],
+                    [42.999650, -71.468300]
+                ]
+            },
+            {
+                name: "Langdon St (Canal St to Elm St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.998470, -71.468200],
+                    [42.998500, -71.464600]
+                ]
+            },
+            {
+                name: "W. Brook St (Canal St to Elm St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.999650, -71.468300],
+                    [42.999700, -71.464800]
+                ]
+            },
+            {
+                name: "Bridge St Bridge [Both Directions] (McGregor Sq to Elm St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.994250, -71.474600],
+                    [42.994200, -71.467470],
+                    [42.994180, -71.463900]
+                ]
+            },
+            {
+                name: "Granite St [Westbound] (Elm St to Canal St)",
+                hours: "8:30 AM – Noon",
+                path: [
+                    [42.986700, -71.463320],
+                    [42.986680, -71.466330]
+                ]
+            }
         ];
 
-        // Render the closed intersections on the map
-        intersections.forEach(function(intersection) {
-            var marker = L.circleMarker(intersection.latlng, {
-                color: '#ff0000', // Solid red border
-                fillColor: '#ff0000', // Solid red fill
-                fillOpacity: 0.8,
-                radius: 8,
-                weight: 2
+        // Render road closure segments and endpoints
+        roadClosures.forEach(function(closure) {
+            var polyline = L.polyline(closure.path, {
+                color: '#ff0000',
+                weight: 6,
+                opacity: 0.85
             }).addTo(map);
 
-            marker.bindTooltip("CLOSED: " + intersection.name);
+            polyline.bindTooltip("CLOSED (" + closure.hours + "): " + closure.name, {
+                sticky: true
+            });
+
+            var endpoints = [closure.path[0], closure.path[closure.path.length - 1]];
+            endpoints.forEach(function(pt) {
+                L.circleMarker(pt, {
+                    color: '#b30000',
+                    fillColor: '#ff0000',
+                    fillOpacity: 1,
+                    radius: 5,
+                    weight: 2
+                }).addTo(map);
+            });
         });
 
         // ----------------------------------------------------
