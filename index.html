@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manchester NH Road Closures (8:30 AM – Noon)</title>
+    <title>Manchester NH Marathon Road Closures & Advisories</title>
     
     <!-- Leaflet CSS -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -49,6 +49,19 @@
             color: #1a73e8;
             border-color: #1a73e8;
         }
+        #advisory-card {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            max-width: 320px;
+            background: #ffffff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border-left: 4px solid #d93025;
+        }
 
         /* Pulsing Blue Dot CSS */
         .custom-blue-dot {
@@ -88,6 +101,10 @@
 <body>
 
     <!-- UI Overlay -->
+    <div id="advisory-card">
+        <strong>⚠️ Manchester Marathon Advisory</strong><br>
+        Bypass core via Union St. Rolling delays on Canal, Spring, Belmont.
+    </div>
     <button id="track-btn">📍 Track My Location</button>
 
     <!-- Map Container -->
@@ -108,79 +125,18 @@
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(map);
 
-        // Road closure segments (8:30 AM – Noon)
+        // Manchester City Marathon Closures
         var roadClosures = [
-            {
-                name: "Elm St (W. Merrimack St to Granite St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.989370, -71.463070],
-                    [42.988010, -71.463080],
-                    [42.986850, -71.463100]
-                ]
-            },
-            {
-                name: "W. Merrimack St (Elm St to Canal St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.989370, -71.463070],
-                    [42.989380, -71.464160],
-                    [42.989400, -71.465360]
-                ]
-            },
-            {
-                name: "Canal St (Granite St to W. Brook St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.986870, -71.465520],
-                    [42.988100, -71.465480],
-                    [42.989400, -71.465360],
-                    [42.991500, -71.465300],
-                    [42.992600, -71.465280],
-                    [42.994350, -71.465220],
-                    [42.996150, -71.465130],
-                    [42.997220, -71.465050],
-                    [42.998460, -71.464970],
-                    [42.999740, -71.464870]
-                ]
-            },
-            {
-                name: "Langdon St (Canal St to Elm St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.998460, -71.464970],
-                    [42.998490, -71.463040]
-                ]
-            },
-            {
-                name: "W. Brook St (Canal St to Elm St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.999740, -71.464870],
-                    [42.999770, -71.462940]
-                ]
-            },
-            {
-                name: "Bridge St Bridge [Both Directions] (McGregor Sq to Elm St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.994360, -71.474620],
-                    [42.994350, -71.471600],
-                    [42.994320, -71.468800],
-                    [42.994330, -71.466500],
-                    [42.994350, -71.465220],
-                    [42.994360, -71.463000]
-                ]
-            },
-            {
-                name: "Granite St [Westbound] (Elm St to Canal St)",
-                hours: "8:30 AM – Noon",
-                path: [
-                    [42.986850, -71.463100],
-                    [42.986860, -71.464200],
-                    [42.986870, -71.465520]
-                ]
-            }
+            {name: "Elm St (Bridge St to Granite St)", hours: "6:00 AM – 5:00 PM", path: [[42.99436, -71.46300], [42.98937, -71.46307], [42.98685, -71.46310]]},
+            {name: "Northbound Franklin St", hours: "6:00 AM – 4:00 PM", path: [[42.98686, -71.46416], [42.98938, -71.46416], [42.99150, -71.46415]]},
+            {name: "Bridge St Bridge", hours: "8:50 AM – 10:00 AM", path: [[42.99436, -71.47462], [42.99435, -71.46880], [42.99436, -71.46300]]},
+            {name: "McGregor & Bremer Sts", hours: "8:00 AM – 10:00 AM", path: [[42.99750, -71.47150], [42.99675, -71.47350], [42.99675, -71.48435]]},
+            {name: "Electric St", hours: "8:00 AM – 10:00 AM", path: [[42.99404, -71.49426], [42.99500, -71.48900], [42.99675, -71.48435]]},
+            {name: "Coolidge Ave & Eddy Rd", hours: "8:35 AM – 11:00 AM", path: [[42.99654, -71.47698], [42.99820, -71.47400], [43.00220, -71.47718]]},
+            {name: "Granite St (Commercial/Canal to Elm)", hours: "8:50 AM – 4:00 PM", path: [[42.98685, -71.46750], [42.98687, -71.46552], [42.98685, -71.46310]]},
+            {name: "Hanover St (Union to Elm / WB Mammoth)", hours: "9:00 AM – 1:00 PM", path: [[42.99040, -71.43350], [42.99050, -71.45800], [42.99055, -71.46305]]},
+            {name: "Reservoir Ave / Circular Dr", hours: "9:30 AM – 12:00 PM", path: [[42.99672, -71.44113], [42.99800, -71.43800], [42.99550, -71.43700]]},
+            {name: "Rail Trail & Riverwalk Trail", hours: "Until ~3:45 PM", path: [[42.98300, -71.46800], [42.98900, -71.46650], [42.99600, -71.46700]]}
         ];
 
         // Track all points to dynamically frame viewport
